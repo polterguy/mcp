@@ -112,11 +112,16 @@ before prompting against a database. The `write-generator-prompts` guide has exa
   mail, log, schedule, handle errors). Don't split it across calls or stitch pieces by hand.
 - Never put tools, slot names, HTTP verbs, "return JSON" (the default), or the generated
   file's own save path in the prompt. Data paths the code reads or writes do belong there.
-- For a reusable file with arguments, ask for an "Executable Hyperlambda file" and pass
-  `filename` with the verb extension (name.get.hl, name.post.hl; GET and DELETE take no body).
+- `filename` is only for reusable files: an "Executable Hyperlambda file" saved as
+  /modules/<module>/<name>.<verb>.hl, where <verb> is get, post, put, patch or delete, e.g.
+  /modules/crm/contacts.get.hl (GET and DELETE take no body).
+- Anything that should happen once (fetch, import, convert, encrypt) uses `immediate_mode` true
+  and no filename. Never combine the two; never save-execute-delete.
+- Creating a scheduled task is a one-time action too: run it with `immediate_mode`. The task is
+  what repeats, so never save the code that creates it.
+- Never invent resources the user didn't name (tables, databases, folders). "Log X" means the
+  standard log.
 - To change a file, pass it as `old_code` and describe only the change.
-- For a one-off fetch / compute / return, use `immediate_mode` true and no filename. Never
-  combine the two, and never save-execute-delete.
 - Verify by running the code (invoke-http or the OpenAPI spec). Read or edit the source only
   when a run doesn't explain a failure, then re-run `verify-hyperlambda`.
 
