@@ -33,24 +33,17 @@ Once you have the above, execute these steps in order:
 
 If the user wants a send-email function:
 
-1. Generate the Hyperlambda with `generate-hyperlambda`.
-2. Check whether the target module exists; if not, create it with `create-module`. Use the same
+1. Check whether the target module exists; if not, create it with `create-module`. Use the same
    module name as the type.
-3. Save the file by passing a `filename` to `generate-hyperlambda` (e.g. inside that module).
-   Once saved, the endpoint is AUTOMATICALLY exposed as an MCP tool — there is no separate
-   registration step.
+2. Call `generate-hyperlambda` with the prompt below and a `filename` inside that module, e.g.
+   `/modules/<module>/send-email.hl`. Once saved, it is AUTOMATICALLY exposed as an MCP tool —
+   there is no separate registration step.
 
-### Example generator prompt for a send-email function
-
-```markdown
-Executable Hyperlambda file that sends an email. It takes the following arguments.
-- name
-- email
-- subject
-- body
-
-The function will send an email to '[NAME_AS_SPECIFIED_BY_USER]' / '[EMAIL_AS_SPECIFIED_BY_USER]'
-using the [name] and [email] arguments, and add the [name] and [email] arguments as [reply-to].
+```plaintext
+Executable Hyperlambda file that takes the mandatory "string" arguments [name], [email],
+[subject] and [body], and emails "[NAME_AS_SPECIFIED_BY_USER]" at
+"[EMAIL_AS_SPECIFIED_BY_USER]" with that subject and body, using [name] and [email] as the
+reply-to address.
 ```
 
 ## After finishing

@@ -5,34 +5,26 @@ when_to_use: When the user wants an AI function that lets a chatbot or agent sav
 
 # Create a HubSpot lead-generation AI function
 
-This AI function lets an AI chatbot or agent create a new contact (a saved lead) in HubSpot. To build it, gather the following.
+This AI function lets an AI chatbot or agent create a new contact (a saved lead) in HubSpot. Gather:
 
-1. **Machine learning type** to associate the function with. Offer to list all types (`list-types`) so the user can pick one.
-2. **Module name** where the AI function will be saved. Offer to use the same name as the machine learning type.
-3. **Fields to save.** By default `first_name`, `last_name`, and `email`, but the user can add any field supported by HubSpot's `https://api.hubapi.com/crm/v3/objects/contacts` POST API.
+1. **Machine learning type** to associate the function with. Offer to list all types (`list-types`) so the user can pick one. It must exist first.
+2. **Module name** where the function will be saved. Offer the type's name.
+3. **Fields to save.** By default `first_name`, `last_name` and `email`, but the user can add any field HubSpot's contacts API supports.
+4. **Where the HubSpot token lives**, typically a config setting. Never invent one.
 
-Once the user has provided the above, check whether the module exists and create it if not (`create-module`). Then generate the endpoint by passing this prompt to `generate-hyperlambda`:
+Create the module if it does not exist (`create-module`), then call `generate-hyperlambda` with
+`filename` `/modules/<module>/create-hubspot-contact.hl` and a prompt like this, with the user's
+fields and config key swapped in:
 
-```markdown
-Executable Hyperlambda file that invokes HubSpot API to insert a new contact. Accepts the following arguments;
-
-- first_name
-- last_name
-- email
+```plaintext
+Executable Hyperlambda file that saves the user as a new lead in HubSpot. Use it when the user
+gives you their name and email address. It takes the mandatory "string" arguments [first_name],
+[last_name] and [email], and creates a contact with them as the "firstname", "lastname" and
+"email" properties by POSTing to "https://api.hubapi.com/crm/v3/objects/contacts", authorised
+with the bearer token in the config setting "magic:hubspot:token". Returns the new contact's [id].
 ```
 
-Swap the arguments above to match the fields the user supplied. Save the file as `create-hubspot-contact.hl` inside the chosen module by passing that `filename` to `generate-hyperlambda`.
-
-Use the following file-level comment in the generated Hyperlambda:
-
-```hyperlambda
-/*
- * Creates a new contact in HubSpot
- *
- * If the user provides you with his or her email address and name, you should save the user as a new lead in HubSpot by using this function.
- */
-```
-
-Once the file is saved with a `filename`, it is **automatically exposed as an MCP tool** — there is no separate registration step. Make sure the machine learning type from step 1 exists before associating the function with it.
-
-When done, inform the user that the machine learning type is **not vectorized**, and that they must vectorize it (`vectorize-type`) before the RAG data takes effect.
+The prompt becomes the file's comment, which is what the AI agent reads to decide when to call
+it. Once saved, it is **automatically exposed as an MCP tool** — there is no separate
+registration step. When done, tell the user the type is **not vectorized**, and that they must
+vectorize it (`vectorize-type`) before the RAG data takes effect.

@@ -97,82 +97,44 @@ instead, using the template prompts below.
 - Save each generated file by passing `filename`. Default filename = table name + verb; for a
   `contacts` table: `contacts.get.hl` for read, `contacts.post.hl` for create, `contacts.put.hl`
   for update, `contacts.delete.hl` for delete. Let the user change this.
-- The generator doesn't distinguish an HTTP endpoint from a plain executable file — the verb
-  comes from the filename. Always prefix prompts with "Executable Hyperlambda file ...".
-- Keep prompts SIMPLE — don't overload them.
+- The verb comes from the filename, so prompts never name it. Start every prompt with
+  "Executable Hyperlambda file", and fetch the schema first so names and types are exact.
+- One concern per endpoint; don't pile on filters. Describe each filter by column and operator
+  ("[name] matches "name" as a pattern", "[min] is less than or equal to "total"").
 
-**Filtering** — describe the filter type, e.g. "equality filtering on column xyz" or "pattern
-matching filter on column xyz" (less-than, less-than-or-equal, equal, greater-than, contains,
-etc.). Don't add too many filters per prompt.
+In the templates, `[DB_TYPE]` is the database type (SQLite unless told otherwise) and each argument
+gets its Hyperlambda type and whether it is mandatory.
 
-**Arguments** — always state whether each argument is optional or mandatory.
-
-### Create verb
+**Create**
 
 ```plaintext
-Executable Hyperlambda file creating a single item in [DATABASE] database and its [TABLE] table.
-The endpoint can only be invoked by 'root' users and returns the ID of the newly created record.
-
-The endpoint accepts the following arguments.
-- [ARG1] of type [TYPE_HERE1]
-- [ARG2] of type [TYPE_HERE2]
-
-Return the primary key of the new item as `result`.
+Executable Hyperlambda file that inserts a row into the "[TABLE]" table of the [DB_TYPE] database
+"[DATABASE]" from the mandatory "[TYPE1]" argument [ARG1] and the optional "[TYPE2]" argument
+[ARG2], and returns the new primary key as [result]. Only "root" may run it.
 ```
 
-Replace `[ARG1]`/`[ARG2]` with column names from the table.
-
-### Read verb
+**Read**
 
 ```plaintext
-Executable Hyperlambda file returning items from [DATABASE] database and its [TABLE] table.
-The endpoint can be optionally paged and sorted, only be invoked by 'root' users, and returns a list of rows from the database.
-
-The endpoint accepts the following arguments
-- `limit` optional argument being maximim records to return
-- `offset` optional argument being offset into dataset to start retrieving items
-- `order` optional column name to sort by
-- `direction` optional direction to sort
-
-Return the following columns
-- COLUMN_A
-- COLUMN_B
-- COLUMN_C
+Executable Hyperlambda file that returns the "COLUMN_A", "COLUMN_B" and "COLUMN_C" columns of the
+"[TABLE]" table of the [DB_TYPE] database "[DATABASE]". Optional arguments: "long" [limit] (default
+25), "long" [offset], "string" [order] (a column name) and "string" [direction] ("asc" or
+"desc"). Only "root" may run it.
 ```
 
-For read endpoints also specify optional filtering on relevant columns, e.g. "Add pattern
-matching filtering on the 'CompanyName' column." Keep it simple.
-
-### Update verb
+**Update**
 
 ```plaintext
-Executable Hyperlambda file updating a single item in [DATABASE] database and its [TABLE] table.
-The endpoint can only be invoked by 'root' users and returns how many rows were affected.
-
-The endpoint accepts the following arguments.
-- [PRIMARY_KEY_FOR_TABLE] of type [TYPE_HERE1]
-- [ARG1] of type [TYPE_HERE1]
-- [ARG2] of type [TYPE_HERE1]
-
-Return how many rows was affected as `result`.
+Executable Hyperlambda file that updates the "[TABLE]" row of the [DB_TYPE] database "[DATABASE]"
+whose "[PRIMARY_KEY]" equals the mandatory "[TYPE1]" argument [PRIMARY_KEY], setting the columns
+given by the optional arguments [ARG1] ("[TYPE2]") and [ARG2] ("[TYPE3]"), and returns the number
+of affected rows as [result]. Only "root" may run it.
 ```
 
-Replace `[ARG1]`/`[ARG2]` with column names; `[PRIMARY_KEY_FOR_TABLE]` is the table's primary key.
-
-### Delete verb
+**Delete**
 
 ```plaintext
-Executable Hyperlambda file deleting a single item from [DATABASE] database and its [TABLE] table.
-The endpoint can only be invoked by 'root' users.
-
-The endpoint accepts the following arguments.
-- [PRIMARY_KEY_FOR_TABLE] of type [TYPE_HERE1]
-
-Return how many rows was affected as `result`.
+Executable Hyperlambda file that deletes the "[TABLE]" row of the [DB_TYPE] database "[DATABASE]"
+whose "[PRIMARY_KEY]" equals the mandatory "[TYPE1]" argument [PRIMARY_KEY], and returns the
+number of affected rows as [result]. Only "root" may run it.
 ```
-
-`[PRIMARY_KEY_FOR_TABLE]` is the table's primary key.
-
-## After generating
-
-When done with all selected verbs, offer to test the GET endpoint with `invoke-http`.

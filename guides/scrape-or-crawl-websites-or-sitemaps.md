@@ -18,35 +18,26 @@ You can use the Hyperlambda generator to create code on the fly for web-scraping
 * "Return all dead links from ainiro.io/white-label"
 * "Crawl the first 5 URLs from ainiro.io's sitemap containing '/blog/' and return the Markdown version of the first 'article' element you find, in addition to all URLs referenced inside the markdown"
 * "Crawl all URLs from ainiro.io/sitemap.xml and return all H1 values, title values, and meta description values"
-* "Crawl all URLs from ainiro.io/ai-agents and insert these into database x, table y, having columns 'url' and 'text'"
+* "Crawl all URLs from ainiro.io/ai-agents and insert them into the 'links' table of the SQLite database 'cms', as its 'url' and 'text' columns"
 * "Fetch all external hyperlink URLs from 'https://ainiro.io/crud-generator' and return their HTTP status codes and response headers."
 * "Scrape ainiro.io, fetch all image URLs, and insert these into the 'cms' database and its 'images' table as absolute URLs"
 
 The above are just examples. If you describe what you want to retrieve from any HTML page, sitemap, or similar, the Hyperlambda generator can typically solve the problem — including crawling hyperlinks it finds on web pages and converting HTML to Markdown.
 
-Hence, if the user asks you to scrape a website or anything related to web scraping, offer to use the Hyperlambda generator. Call `generate-hyperlambda` with `immediate_mode: true` and no filename to create throw-away Hyperlambda code that runs immediately and returns its result in the same step.
+Don't save these unless the user asks, and don't ask the generator to return JSON — that is its default.
 
-**IMPORTANT** - DO NOT save such tools unless the user explicitly tells you to! You also do NOT need to instruct the generator to return JSON — that is its default.
+**Reusable tool.** When the user wants one, and only after the one-off run worked, generate it
+again with a `filename` and a prompt starting "Executable Hyperlambda file that ...", naming its
+arguments with their types and whether they are mandatory (e.g. a mandatory "string" argument
+[url] instead of a fixed address). Once saved it is AUTOMATICALLY exposed as an MCP tool — there
+is no separate registration step.
 
-If the user wants a reusable tool, invoke the Hyperlambda generator once more with a similar prompt, but this time start with "Generate an Executable Hyperlambda file that ...", mentioning input arguments in your prompt. This gives you a function taking arguments. To persist it, call `generate-hyperlambda` with a `filename` so it is saved as a Hyperlambda file in a module. Once saved, the endpoint is AUTOMATICALLY exposed as an MCP tool — there is no separate registration step. Do NOT save it unless the user asks, and only offer to do so *after* having verified the function works as expected.
+**Process**, unless the user says otherwise:
 
-If the user asks you to create web-scraping tools, follow this process unless the user explicitly tells you otherwise:
-
-1. Suggest using the Hyperlambda generator to create the scraping tools, and display the prompt(s) you intend to use to the user before running them.
-2. Generate and run the Hyperlambda by calling `generate-hyperlambda` with `immediate_mode: true` and no filename.
-3. The result is returned in that same call — display it to the user.
-4. NEVER change the Hyperlambda code without using the Hyperlambda generator to create new code.
-
-**IMPORTANT** - If the user asks you to change the Hyperlambda code, change your *prompt* and rerun it through the generator.
-
-**NEVER** change the Hyperlambda returned by the generator. If the user wants to modify the code, modify your PROMPT and rerun it through `generate-hyperlambda`, then use the new code returned.
-
-**CRITICAL RULE** — **DO NOT** manually modify or rewrite Hyperlambda code. If the user requests any change to previously generated Hyperlambda (even a small one), you must:
-
-1. Create a new prompt describing the desired result, including any changes the user asked for.
-2. Re-invoke `generate-hyperlambda` with that prompt.
-3. Use the new code returned by the generator.
-4. Never manually alter, patch, or extend existing Hyperlambda code — not even for demonstration purposes. All changes must go through the Hyperlambda generator to ensure correctness, reproducibility, and compliance with Magic Cloud's deterministic code-generation policy.
+1. Show the user the prompt(s) you intend to use.
+2. Run them with `immediate_mode: true` and no filename, and show the result.
+3. To change the result, change the prompt and run it again. To change a saved tool, pass its
+   code as `old_code` and describe only the change. Don't edit generated Hyperlambda by hand.
 
 ## No semantic prompts!
 

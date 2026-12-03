@@ -7,10 +7,16 @@ when_to_use: When generating Hyperlambda for cryptography, hashing, signing, or 
 
 Hyperlambda has good support for cryptography. It supports AES and RSA cryptography, and can cryptographically sign payloads. Below are example prompts for the `generate-hyperlambda` tool.
 
-- "Create a new RSA keypair and store the public key in /etc/public.txt, and the private key in /etc/private.txt."
-- "Use AES cryptography to encrypt the file '/README.md' with the password 'xyz' and return the resulting cipher text to caller."
-- "Executable Hyperlambda file that decrypts the specified 'cipher' argument using the private key found at '/etc/private.txt', and returns the resulting plain text content."
+One-off jobs run with `immediate_mode` and no `filename`:
 
-Etc ...
+- "Create a 2048-bit RSA keypair, and save the public key to "/etc/keys/public.txt" and the
+  private key to "/etc/keys/private.txt"."
+- "Encrypt the file "/etc/README.md" with AES using the password from the config setting
+  "magic:backup:password", and return the cipher text."
+
+A reusable function is saved with a `filename`:
+
+- "Executable Hyperlambda file that takes a mandatory "string" argument [cipher], decrypts it with
+  the RSA private key in "/etc/keys/private.txt", and returns the plain text as [result]."
 
 You can encrypt, decrypt, and cryptographically sign using AES, RSA, and combination cryptography slots, operating on arguments, filenames, results from HTTP invocations, database records, and more. Magic also supports hashing, and can hash files and/or content.

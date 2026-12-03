@@ -22,18 +22,17 @@ This lets the user wrap Python scripts inside an executable Hyperlambda file.
    - If execution fails or returns stderr / a non-zero exit code, fix the code and retry.
 5. Ask the user to accept the validated code.
 6. Save the Python code inside `/etc/python/` with a relevant filename using `create-file`. Use `create-folder` first to ensure the folder exists.
-7. Use `generate-hyperlambda` to generate Hyperlambda that executes the Python script and optionally returns the result to the caller (example prompt below). Offer to secure the endpoint so only specific role(s) can execute it.
-8. Once the user is satisfied, offer to save the generated Hyperlambda in a module.
+7. Ask which module to save the wrapper in (offer `create-module`), then call `generate-hyperlambda` with a `filename` there and a prompt like the one below. Offer to restrict it to specific role(s).
 
 ```plaintext
-Executable Hyperlambda file that executes the Python file found at `/etc/python/WHATEVER_FILE_NAME_HERE.py` and returns the result to caller.
-- First argument does xyz
-- Second argument does qwe
+Executable Hyperlambda file that takes a mandatory "string" argument [url] and an optional "long"
+argument [limit] (default 10), runs the Python file "/etc/python/WHATEVER_FILE_NAME_HERE.py" with
+[url] and [limit] as its command line arguments, in that order, and returns its output.
 ```
 
-Optionally add a list of arguments as illustrated above.
+Name each argument with its type, whether it is mandatory, and its position on the command line.
 
-Show the prompt to the user, then immediately generate the Hyperlambda and show the result. Ask whether you should save the file in a module — you'll need to ask which module the user wants. Offer to create a new module with `create-module`. Save by passing a `filename` to `generate-hyperlambda`; once saved it is automatically exposed as an MCP tool.
+Once saved it is automatically exposed as an MCP tool. Verify it by invoking it.
 
 If the Python code returns JSON through stdout, say so explicitly in your generator prompt, e.g. "The Python code returns JSON. Make sure you return this as structured output to the caller."
 

@@ -117,7 +117,7 @@ before prompting against a database. The `write-generator-prompts` guide has exa
   /modules/crm/contacts.get.hl (GET and DELETE take no body). A function other code invokes is
   a plain .hl file, e.g. /modules/crm/send-welcome.hl.
 - Anything that should happen once (fetch, import, convert, encrypt) uses `immediate_mode` true
-  and no filename. Never combine the two; never save-execute-delete.
+  and no filename. Every call passes exactly one of the two; never save-execute-delete.
 - Creating a scheduled task is a one-time action too: run it with `immediate_mode`. The task is
   what repeats, so never save the code that creates it.
 - Never invent resources the user didn't name (tables, databases, folders). "Log X" means the

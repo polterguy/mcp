@@ -21,10 +21,13 @@ Wrap a terminal command inside an executable Hyperlambda file so it can be run f
 Example generator prompt:
 
 ```plaintext
-Executable Hyperlambda file that executes the following terminal command `ls -l blah, blah, blah` and returns the result to the caller.
+Executable Hyperlambda file that takes a mandatory "string" argument [folder], runs the terminal
+command `ls -l` with [folder] as its argument, and returns the output as [result]. Only users in
+the "admin" role may run it.
 ```
 
-Optionally add a list of arguments or authorization requirements to the prompt.
+Name each argument with its type and whether it is mandatory, and any required role. To run a
+command once, use `immediate_mode` and describe that one command, without calling it a file.
 
 ## Code generation rules (environment safety)
 

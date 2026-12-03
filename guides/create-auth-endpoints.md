@@ -45,36 +45,40 @@ You need three endpoints:
 Save each endpoint with a `filename` (via `generate-hyperlambda`); a saved endpoint is
 automatically exposed as an MCP tool.
 
-## Registration endpoint prompt
+## Prompts
+
+`[DATABASE]` is the SQLite database (say its type if it is not SQLite), `[TABLE]` the users
+table, `[BACKEND_URL]` the backend URL, `[MODULE_NAME]` the module.
+
+**Registration** (`/modules/[MODULE_NAME]/register.post.hl`):
 
 ```plaintext
-Executable Hyperlambda file accepting username, password, name, and email - All fields are mandatory. The endpoint insert a new record into [DATABASE] database and its [TABLE] table. The password must be cryptographically hashed, and the endpoint should set the 'verified' column to 0.
-
-When having inserted the user, the endpoint should send an email to the user with the following hyperlink;
-
+Executable Hyperlambda file that takes the mandatory "string" arguments [username], [password],
+[name] and [email], and inserts them into the "[TABLE]" table of the SQLite database
+"[DATABASE]", with [password] stored as a cryptographically secure hash and "verified" set to 0.
+It then emails [email] the link
 https://[BACKEND_URL]/magic/modules/[MODULE_NAME]/verify-email?token=TOKEN_HERE&email=EMAIL_HERE
-
-The 'TOKEN' above is the cryptographically secure token created by hashing config secret with email, and the 'EMAIL_HERE' is the user's email.
+where TOKEN_HERE is the hash of the config setting "magic:auth:secret" concatenated with [email],
+and EMAIL_HERE is [email]. The token is not stored.
 ```
 
-`[DATABASE]` is the database name, `[TABLE]` the table name, `[BACKEND_URL]` the backend URL,
-`[MODULE_NAME]` the module name. `TOKEN_HERE` is the hash of `magic:auth:secret` + email;
-`EMAIL_HERE` is the user's email. When checking `verified == 0`, use the `long` type.
-
-## Verify-email endpoint prompt
+**Verify-email** (`/modules/[MODULE_NAME]/verify-email.get.hl`):
 
 ```plaintext
-Executable Hyperlambda file taking [token] and [email] arguments. The endpoint will hash the 'magic:auth:secret' configuration value and the user's email, and search through the [DATABASE] database and its [TABLE] table for the user, only returning records having 'verified' being 0. If the endpoint finds this user, it should update its 'verified' value to 1. If not, it should throw an exception.
+Executable Hyperlambda file that takes the mandatory "string" arguments [token] and [email]. It
+hashes the config setting "magic:auth:secret" concatenated with [email], and throws if that hash
+differs from [token]. Otherwise it sets "verified" to 1 on the "[TABLE]" row of the SQLite
+database "[DATABASE]" whose "email" is [email] and whose "verified" is 0 (a "long"), and throws
+if there is no such row.
 ```
 
-`[DATABASE]` / `[TABLE]` are the database and table names. Save as an HTTP GET endpoint.
-
-## Authenticate endpoint prompt
+**Authenticate** (`/modules/[MODULE_NAME]/authenticate.get.hl`):
 
 ```plaintext
-Authenticate Hyperlambda file taking username and password. Checks if user exists in [DATABASE] database and its [TABLE] table, and if it has the value of 1 for its verified column. If it finds the record, returns a new JWT token with the username and a role of 'guest'.
-
-Notice, the password is cryptographically hashed, and must be checked as such, and the 'verified' column is of type 'long'.
+Executable Hyperlambda file that takes the mandatory "string" arguments [username] and
+[password], and returns a JWT token for [username] with the role "guest" if the "[TABLE]" row of
+the SQLite database "[DATABASE]" with that "username" has "verified" 1 (a "long") and its
+hashed "password" matches [password]. Otherwise it throws.
 ```
 
 ## Notes
