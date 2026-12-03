@@ -112,9 +112,10 @@ before prompting against a database. The `write-generator-prompts` guide has exa
   mail, log, schedule, handle errors). Don't split it across calls or stitch pieces by hand.
 - Never put tools, slot names, HTTP verbs, "return JSON" (the default), or the generated
   file's own save path in the prompt. Data paths the code reads or writes do belong there.
-- `filename` is only for reusable files: an "Executable Hyperlambda file" saved as
+- `filename` is only for reusable files. An HTTP endpoint is saved as
   /modules/<module>/<name>.<verb>.hl, where <verb> is get, post, put, patch or delete, e.g.
-  /modules/crm/contacts.get.hl (GET and DELETE take no body).
+  /modules/crm/contacts.get.hl (GET and DELETE take no body). A function other code invokes is
+  a plain .hl file, e.g. /modules/crm/send-welcome.hl.
 - Anything that should happen once (fetch, import, convert, encrypt) uses `immediate_mode` true
   and no filename. Never combine the two; never save-execute-delete.
 - Creating a scheduled task is a one-time action too: run it with `immediate_mode`. The task is
