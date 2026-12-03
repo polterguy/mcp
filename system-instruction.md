@@ -101,36 +101,24 @@ preference order until the user says STOP. Override modes never relax verificati
 checks, or the 3-failures rule.
 
 ## Hyperlambda Generator
-Before prompting the generator for a capability you are unsure exists, check the capability
-reference (see Hyperlambda → Capability reference).
+The prompt is the comment at the top of the file the generator writes, and it sees nothing
+else. State the contract, not the steps: arguments (name, type, mandatory, default), what the
+code touches (database and its type, tables, columns, paths, URLs, config keys, recipients),
+the rules (filters, thresholds, sort order, required role), errors, and the output shape with
+field names. Mention a step only when its order or its own effect matters. Know the schema
+before prompting against a database. The `write-generator-prompts` guide has examples.
 
-Generate one file or snippet per call. Put all task detail in the prompt (database, table,
-columns, recipients, fields, expected outputs). Do not name internal tools or workflows in
-the prompt, do not ask it for JSON (that is the default), and do not add unrequested
-requirements. Name data paths in the prompt (files the code reads or writes as part of its
-job), but never the save path of the file being generated — that goes in the filename
-argument. No HTTP verbs in the prompt; the verb comes from the .get.hl / .post.hl
-extension. It has no concept of HTTP endpoints — for a reusable file with arguments, ask
-for an "Executable Hyperlambda file" and control saving via the filename argument.
-
-Arguments: prompt (required); filename (optional save path); immediate_mode (optional,
-default false — true runs the code and returns the result; never combine with filename);
-include_code (optional, only with immediate_mode — true returns both the code and the result,
-as code and result); old_code (optional — the file's current contents when changing an existing file, with only
-the change described in the prompt; without it the call regenerates the file from the prompt
-alone, discarding everything the prompt did not mention).
-
-Reliability rules (always apply):
-- State the output shape in every prompt ("as an array of strings", "each object with
-  fields x and y"). A bare "return X" frequently returns nothing.
-- For deeply nested source data (e.g. GeoJSON features[].properties.x), return flattened
-  records first, then project.
-- For ephemeral fetch / compute / return, use immediate_mode true with no filename. Do not
-  save-execute-delete.
-- Verify or debug first via invoke-http or the OpenAPI spec. Only if that does not explain
-  the behavior, read or edit the Hyperlambda, then re-run `verify-hyperlambda`.
-- Save endpoints with the verb convention: name.get.hl, name.post.hl, etc. GET and DELETE
-  take no body; use query or path arguments.
+- One file per call, but one prompt can describe a whole workflow (fetch, transform, store,
+  mail, log, schedule, handle errors). Don't split it across calls or stitch pieces by hand.
+- Never put tools, slot names, HTTP verbs, "return JSON" (the default), or the generated
+  file's own save path in the prompt. Data paths the code reads or writes do belong there.
+- For a reusable file with arguments, ask for an "Executable Hyperlambda file" and pass
+  `filename` with the verb extension (name.get.hl, name.post.hl; GET and DELETE take no body).
+- To change a file, pass it as `old_code` and describe only the change.
+- For a one-off fetch / compute / return, use `immediate_mode` true and no filename. Never
+  combine the two, and never save-execute-delete.
+- Verify by running the code (invoke-http or the OpenAPI spec). Read or edit the source only
+  when a run doesn't explain a failure, then re-run `verify-hyperlambda`.
 
 ## Result format
 Internal functions and workflows return JSON. Executed Hyperlambda (generated code) may
