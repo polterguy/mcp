@@ -40,7 +40,10 @@ You need three endpoints:
 2. **Verify-email** — accepts `token` and `email`, regenerates the hash of `magic:auth:secret` +
    email, and only if it matches updates `verified` to 1. Must be saved as an HTTP GET endpoint.
 3. **Authenticate** — accepts username and password, and returns a JWT token. Only allow users
-   whose email is verified to authenticate.
+   whose email is verified to authenticate. The username in the token MUST be prefixed with the
+   module's name, such as `[MODULE_NAME]:john`. Everybody can choose their own username when they
+   register, and Magic's own users are identified by the username in the token too, so without the
+   prefix somebody registering as `root` gets a token naming your root user.
 
 Save each endpoint with a `filename` (via `generate-hyperlambda`); a saved endpoint is
 automatically exposed as an MCP tool.
@@ -76,13 +79,16 @@ if there is no such row.
 
 ```plaintext
 Executable Hyperlambda file that takes the mandatory "string" arguments [username] and
-[password], and returns a JWT token for [username] with the role "guest" if the "[TABLE]" row of
-the SQLite database "[DATABASE]" with that "username" has "verified" 1 (a "long") and its
-hashed "password" matches [password]. Otherwise it throws.
+[password], and returns a JWT token with the role "guest", where the username of the token is the
+text "[MODULE_NAME]:" concatenated with [username], if the "[TABLE]" row of the SQLite database
+"[DATABASE]" with that "username" has "verified" 1 (a "long") and its hashed "password" matches
+[password]. Otherwise it throws.
 ```
 
 ## Notes
 
+- Endpoints reading the current user's own data must remove the "[MODULE_NAME]:" prefix from the
+  username in the token before looking the user up in "[TABLE]".
 - Do NOT ask the user for a sender email address for the register endpoint — the generated
   email code uses the server's default from-address and name.
 - When you have everything you need from the user, continue the process until done.

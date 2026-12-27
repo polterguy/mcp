@@ -17,6 +17,10 @@
  * "magic/modules/", making the extra check a no-op; an always-present "magic/modules/" guard
  * additionally confines any narrowing inside modules/, so even a system path can never widen exposure.
  *
+ * Endpoints having an "interceptor.hl" file in their folder, or in any folder above it, are excluded too.
+ * An interceptor runs in front of the endpoint for HTTP requests, typically to authorise, validate or log
+ * them, but a tool is executed as a file, which would skip it.
+ *
  * For each surviving endpoint it emits one unnamed node carrying:
  *   - name: a charset-safe, unique tool name formed as "<verb>_" followed by the path below
  *     "modules/" with every "/" replaced by "_", e.g. "get_crm_customers".
@@ -96,6 +100,34 @@ auth.ticket.get
 add:x:@.roles
    get-nodes:x:@auth.ticket.get/*/roles/*
 
+/*
+ * Folders having an "interceptor.hl" file, as endpoint path prefixes, such as "magic/modules/crm/". An
+ * interceptor in the root folder, or in "/modules/", applies to every module.
+ */
+.intercepted
+.intercept-all:bool:false
+if
+   io.file.exists:/interceptor.hl
+   .lambda
+      set-value:x:@.intercept-all
+         .:bool:true
+io.file.list-recursively:/modules/
+for-each:x:@io.file.list-recursively/*
+   if
+      strings.ends-with:x:@.dp/#
+         .:/interceptor.hl
+      .lambda
+         strings.replace:x:@.dp/#
+            .:/interceptor.hl
+            .:/
+         strings.concat
+            .:magic
+            get-value:x:@strings.replace
+         unwrap:x:+/*/*
+         add:x:@.intercepted
+            .
+               .:x:@strings.concat
+
 .tools
 
 for-each:x:@endpoints.list/*
@@ -126,6 +158,21 @@ for-each:x:@endpoints.list/*
             .lambda
                set-value:x:@.allowed
                   .:bool:true
+
+   // Never exposing an endpoint whose interceptor would be skipped.
+   .path
+   set-value:x:@.path
+      get-value:x:@.dp/#/*/path
+   if:x:@.intercept-all
+      set-value:x:@.allowed
+         .:bool:false
+   for-each:x:@.intercepted/*
+      if
+         strings.starts-with:x:@.path
+            get-value:x:@.dp/#
+         .lambda
+            set-value:x:@.allowed
+               .:bool:false
 
    if
       and
